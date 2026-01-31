@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STOP-SBT TRIGGER CARD + AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        .print-area {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        /* Print Specific Styles */
+        .print-only {
+            display: none;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                padding: 0;
+                background: white;
+            }
+            .shadow-2xl {
+                box-shadow: none !important;
+            }
+        }
+
+        /* Loading Animation */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen p-4 md:p-8 flex justify-center items-start">
+
+    <!-- Card Container -->
+    <div class="bg-white max-w-5xl w-full shadow-2xl rounded-xl overflow-hidden print-area border border-slate-200 relative">
+        
+        <!-- Header -->
+        <header class="bg-slate-800 text-white p-6 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+                <i class="fas fa-heartbeat fa-10x absolute -left-10 -top-10"></i>
+            </div>
+            <div class="relative z-10">
+                <div class="flex items-center justify-center gap-3 mb-2">
+                    <i class="fas fa-lungs text-blue-400 text-3xl"></i>
+                    <h1 class="text-3xl md:text-4xl font-bold tracking-wide">STOP-SBT TRIGGER CARD</h1>
+                </div>
+                <p class="text-slate-300 text-lg">Safety Weaning Protocol for Cardiac Patients</p>
+                <p class="text-sm text-slate-400 mt-2 font-light">นวัตกรรมเพิ่มความปลอดภัยในการหย่าเครื่องช่วยหายใจผู้ป่วยโรคหัวใจ</p>
+                
+                <!-- Digital Buttons (Screen Only) -->
+                <div class="flex justify-center gap-3 mt-4 no-print">
+                    <button onclick="openAIModal()" class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold py-2 px-6 rounded-full shadow-lg transform transition hover:scale-105 flex items-center border border-blue-400">
+                        <i class="fas fa-robot mr-2"></i> ✨ ปรึกษา AI (WeanSmart)
+                    </button>
+                    <button onclick="openQRModal()" class="bg-white text-slate-800 hover:bg-slate-100 font-bold py-2 px-4 rounded-full shadow-lg transform transition hover:scale-105 flex items-center border border-slate-300">
+                        <i class="fas fa-qrcode mr-2"></i> QR Code
+                    </button>
+                </div>
+
+                <!-- QR Code (Print Only) -->
+                <div class="print-only mt-4">
+                    <div class="flex flex-col items-center justify-center bg-white/10 p-2 rounded-lg inline-block backdrop-blur-sm border border-white/20">
+                        <!-- Dynamic Print QR Image -->
+                        <img id="printQRImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://weansmart-project.web.app" alt="Scan for WeanSmart AI" class="w-24 h-24 bg-white p-1 rounded">
+                        <p class="text-xs text-white mt-1 font-bold">📱 Scan for WeanSmart AI</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Pre-Weaning Checklist -->
+        <div class="bg-blue-50 border-b-4 border-blue-500 p-6">
+            <h2 class="text-xl font-bold text-blue-900 mb-4 flex items-center">
+                <i class="fas fa-clipboard-check mr-2 text-blue-600"></i> 
+                ก่อนเริ่ม Wean ต้องเช็ค! (Pre-Weaning Checklist)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-purple-500 flex items-center">
+                    <div class="mr-4 text-purple-600"><i class="fas fa-vial fa-2x"></i></div>
+                    <div>
+                        <span class="block text-sm text-gray-500 font-bold">Potassium (K)</span>
+                        <span class="text-xl font-bold text-purple-900">3.5 - 4.5</span> <span class="text-xs">mEq/L</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-teal-500 flex items-center">
+                    <div class="mr-4 text-teal-600"><i class="fas fa-atom fa-2x"></i></div>
+                    <div>
+                        <span class="block text-sm text-gray-500 font-bold">Magnesium (Mg)</span>
+                        <span class="text-xl font-bold text-teal-900">> 2.0</span> <span class="text-xs">mg/dL</span>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-blue-500 flex items-center">
+                    <div class="mr-4 text-blue-600"><i class="fas fa-tint fa-2x"></i></div>
+                    <div>
+                        <span class="block text-sm text-gray-500 font-bold">Volume Status</span>
+                        <span class="text-lg font-bold text-blue-900">No Fluid Overload</span>
+                    </div>
+                </div>
+            </div>
+            <p class="mt-3 text-xs text-blue-800 bg-blue-100 p-2 rounded inline-block">
+                <i class="fas fa-info-circle mr-1"></i> 
+                เป้าหมาย: เพื่อลดความเสี่ยง Arrhythmia (POAF) และ Heart Failure ขณะทำ SBT
+            </p>
+        </div>
+
+        <!-- Traffic Light System -->
+        <div class="p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-6 text-center uppercase tracking-wider">
+                <span class="border-b-2 border-gray-300 pb-1">Traffic Light Assessment System</span>
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-0 md:gap-4 h-full">
+                
+                <!-- RED ZONE -->
+                <div class="flex flex-col rounded-xl overflow-hidden shadow-lg border-t-8 border-red-600 mb-6 md:mb-0 transition hover:shadow-xl transform hover:-translate-y-1">
+                    <div class="bg-red-600 text-white p-4 text-center">
+                        <i class="fas fa-hand-paper text-4xl mb-2"></i>
+                        <h3 class="text-2xl font-bold">STOP</h3>
+                        <p class="text-xs opacity-90">หยุดทันที / อันตราย</p>
+                    </div>
+                    <div class="bg-red-50 p-5 flex-grow">
+                        <h4 class="font-bold text-red-800 border-b border-red-200 pb-2 mb-3">⚠️ Signs & Symptoms</h4>
+                        <ul class="space-y-2 text-sm text-gray-700">
+                            <li class="flex items-start"><i class="fas fa-heart-broken text-red-500 mt-1 mr-2 w-4"></i> <span><strong>New Arrhythmia:</strong> AF, VT, SVT หรือ HR > 130 bpm</span></li>
+                            <li class="flex items-start"><i class="fas fa-tachometer-alt text-red-500 mt-1 mr-2 w-4"></i> <span><strong>BP:</strong> SBP > 180 หรือ < 90 mmHg</span></li>
+                            <li class="flex items-start"><i class="fas fa-user-injured text-red-500 mt-1 mr-2 w-4"></i> <span><strong>Pt:</strong> ซึมลง, เหงื่อแตก, RR > 35 bpm, SpO2 < 90%</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-100 p-5 border-t border-red-200">
+                        <h4 class="font-bold text-red-900 mb-2 text-sm uppercase"><i class="fas fa-user-nurse mr-1"></i> Action (การพยาบาล)</h4>
+                        <ol class="list-decimal list-inside text-sm text-red-900 space-y-1 font-semibold">
+                            <li>หยุด SBT กลับไปใช้ Full Support</li>
+                            <li>รายงานแพทย์ทันที</li>
+                            <li>เตรียมรถ Emergency</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- YELLOW ZONE -->
+                <div class="flex flex-col rounded-xl overflow-hidden shadow-lg border-t-8 border-yellow-500 mb-6 md:mb-0 transition hover:shadow-xl transform hover:-translate-y-1">
+                    <div class="bg-yellow-500 text-white p-4 text-center">
+                        <i class="fas fa-exclamation-triangle text-4xl mb-2"></i>
+                        <h3 class="text-2xl font-bold">CAUTION</h3>
+                        <p class="text-xs opacity-90">เฝ้าระวัง / พักประเมิน</p>
+                    </div>
+                    <div class="bg-yellow-50 p-5 flex-grow">
+                        <h4 class="font-bold text-yellow-800 border-b border-yellow-200 pb-2 mb-3">⚠️ Signs & Symptoms</h4>
+                        <ul class="space-y-2 text-sm text-gray-700">
+                            <li class="flex items-start"><i class="fas fa-wave-square text-yellow-600 mt-1 mr-2 w-4"></i> <span><strong>Rhythm:</strong> มี PACs ถี่ขึ้น, HR เพิ่ม 10-20%</span></li>
+                            <li class="flex items-start"><i class="fas fa-lungs-virus text-yellow-600 mt-1 mr-2 w-4"></i> <span><strong>Resp:</strong> เริ่มใช้กล้ามเนื้อช่วยหายใจ, RR 30-35/min, SpO2 < 95%</span></li>
+                            <li class="flex items-start"><i class="fas fa-procedures text-yellow-600 mt-1 mr-2 w-4"></i> <span><strong>Pt:</strong> วิตกกังวล (Anxiety)</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-yellow-100 p-5 border-t border-yellow-200">
+                        <h4 class="font-bold text-yellow-900 mb-2 text-sm uppercase"><i class="fas fa-user-nurse mr-1"></i> Action (การพยาบาล)</h4>
+                        <ol class="list-decimal list-inside text-sm text-yellow-900 space-y-1 font-semibold">
+                            <li>Pause SBT (พักชั่วคราว)</li>
+                            <li>ดูดเสมหะ, จัดท่า</li>
+                            <li>ประเมินซ้ำใน 15 นาที <br><span class="text-xs font-normal ml-4">(ถ้าไม่ดีขึ้น ⮕ <span class="font-bold text-red-600">RED ZONE</span>)</span></li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- GREEN ZONE -->
+                <div class="flex flex-col rounded-xl overflow-hidden shadow-lg border-t-8 border-green-500 transition hover:shadow-xl transform hover:-translate-y-1">
+                    <div class="bg-green-600 text-white p-4 text-center">
+                        <i class="fas fa-check-circle text-4xl mb-2"></i>
+                        <h3 class="text-2xl font-bold">GO</h3>
+                        <p class="text-xs opacity-90">ไปต่อ / ปลอดภัย</p>
+                    </div>
+                    <div class="bg-green-50 p-5 flex-grow">
+                        <h4 class="font-bold text-green-800 border-b border-green-200 pb-2 mb-3">✅ Signs & Symptoms</h4>
+                        <ul class="space-y-2 text-sm text-gray-700">
+                            <li class="flex items-start"><i class="fas fa-heart text-green-600 mt-1 mr-2 w-4"></i> <span><strong>Rhythm:</strong> Sinus หรือ AF เดิม (Rate 60-100)</span></li>
+                            <li class="flex items-start"><i class="fas fa-file-medical-alt text-green-600 mt-1 mr-2 w-4"></i> <span><strong>Hemodynamics:</strong> สัญญาณชีพคงที่ (Stable)</span></li>
+                            <li class="flex items-start"><i class="fas fa-smile text-green-600 mt-1 mr-2 w-4"></i> <span><strong>Resp:</strong> RSBI < 105, หายใจสบาย</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-green-100 p-5 border-t border-green-200">
+                        <h4 class="font-bold text-green-900 mb-2 text-sm uppercase"><i class="fas fa-user-nurse mr-1"></i> Action (การพยาบาล)</h4>
+                        <ol class="list-decimal list-inside text-sm text-green-900 space-y-1 font-semibold">
+                            <li>ดำเนินการ Wean ต่อตามแผน</li>
+                            <li>Monitor สัญญาณชีพต่อเนื่อง</li>
+                            <li>เตรียม Extubation หากผ่านเกณฑ์</li>
+                        </ol>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-slate-100 p-4 text-center text-xs text-slate-500 border-t border-slate-200">
+            <p><strong>Note:</strong> การตัดสินใจสุดท้ายขึ้นอยู่กับดุลยพินิจของแพทย์และสภาพผู้ป่วยรายบุคคล</p>
+            <p class="mt-1">Designed for Patient Safety Enhancement Project | Powered by Gemini API</p>
+        </footer>
+
+    </div>
+
+    <!-- AI Modal -->
+    <div id="aiModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center no-print px-4">
+        <div class="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-4 text-white flex justify-between items-center sticky top-0 z-10">
+                <h3 class="text-xl font-bold flex items-center"><i class="fas fa-robot mr-2"></i> ✨ WeanSmart AI Assistant</h3>
+                <button onclick="closeAIModal()" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <p class="text-gray-600 mb-4 text-sm bg-blue-50 p-3 rounded-md border-l-4 border-blue-500">
+                    กรอกข้อมูลสัญญาณชีพและอาการของผู้ป่วย AI จะช่วยวิเคราะห์ตาม STOP-SBT Protocol เพื่อให้คำแนะนำเบื้องต้น
+                </p>
+                
+                <form id="assessmentForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Heart Rate (bpm)</label>
+                            <input type="number" id="hr" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 90">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Systolic BP (mmHg)</label>
+                            <input type="number" id="sbp" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 120">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Respiratory Rate (min)</label>
+                            <input type="number" id="rr" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 20">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">SpO2 (%)</label>
+                            <input type="number" id="spo2" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 98">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Potassium (K)</label>
+                            <input type="number" step="0.1" id="k" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 4.0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Magnesium (Mg)</label>
+                            <input type="number" step="0.1" id="mg" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500" placeholder="e.g. 2.1">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Heart Rhythm / EKG</label>
+                        <select id="rhythm" class="block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="Sinus Rhythm">Sinus Rhythm / Normal</option>
+                            <option value="AF (Controlled)">AF (Controlled Rate)</option>
+                            <option value="AF (New/Rapid)">New AF / Rapid AF</option>
+                            <option value="PACs Frequent">Frequent PACs</option>
+                            <option value="VT/SVT">VT / SVT</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Symptoms (เลือกตามจริง)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded">
+                                <input type="checkbox" value="Agitation/Drowsiness" class="form-checkbox text-blue-600 rounded">
+                                <span class="text-sm">ซึม / กระสับกระส่าย</span>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded">
+                                <input type="checkbox" value="Sweating" class="form-checkbox text-blue-600 rounded">
+                                <span class="text-sm">เหงื่อแตก</span>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded">
+                                <input type="checkbox" value="Anxiety" class="form-checkbox text-blue-600 rounded">
+                                <span class="text-sm">วิตกกังวล</span>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded">
+                                <input type="checkbox" value="Accessory Muscle Use" class="form-checkbox text-blue-600 rounded">
+                                <span class="text-sm">ใช้กล้ามเนื้อช่วยหายใจ</span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="aiResult" class="hidden mt-6 border-t pt-4">
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">🤖 ผลการวิเคราะห์จาก AI:</h4>
+                    <div id="resultContent" class="bg-gray-50 p-4 rounded-lg text-sm text-gray-700 leading-relaxed border border-gray-200"></div>
+                </div>
+
+            </div>
+            
+            <div class="p-4 bg-gray-100 border-t flex justify-end gap-3 sticky bottom-0">
+                <button onclick="closeAIModal()" class="px-4 py-2 bg-white border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 font-medium">ยกเลิก</button>
+                <button onclick="analyzeData()" id="analyzeBtn" class="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-md hover:from-blue-700 hover:to-indigo-800 font-bold shadow-md flex items-center">
+                    <span>✨ วิเคราะห์ผล (Analyze)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="fixed inset-0 bg-black bg-opacity-70 hidden z-50 flex items-center justify-center no-print p-4">
+        <div class="bg-white rounded-xl max-w-sm w-full p-6 text-center relative animate-fade-in-up">
+            <button onclick="closeQRModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">WeanSmart AI</h3>
+            <p class="text-sm text-gray-500 mb-4">Scan to open WeanSmart AI Assistant</p>
+            
+            <!-- Editable URL Input -->
+            <div class="mb-4 text-left">
+                <label class="block text-xs font-bold text-gray-600 mb-1">แก้ไขลิงก์ปลายทาง (URL):</label>
+                <input type="text" id="qrUrlInput" value="https://weansmart-project.web.app" oninput="updateQRCode()" 
+                       class="w-full border border-blue-300 rounded px-2 py-1 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700" 
+                       placeholder="วางลิงก์เว็บของคุณที่นี่...">
+                <p class="text-[10px] text-red-500 mt-1">*กรุณาเปลี่ยนเป็นลิงก์เว็บจริงของคุณ</p>
+            </div>
+
+            <div class="flex justify-center mb-6">
+                <div class="p-3 bg-white border-2 border-dashed border-blue-300 rounded-xl relative">
+                    <!-- Dynamic Modal QR Image -->
+                    <img id="modalQRImage" src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://weansmart-project.web.app" alt="QR Code" class="w-48 h-48 transition-opacity duration-300">
+                </div>
+            </div>
+            
+            <button onclick="closeQRModal()" class="mt-2 w-full py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 font-medium">
+                ปิดหน้าต่าง
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const aiModal = document.getElementById('aiModal');
+        const qrModal = document.getElementById('qrModal');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultDiv = document.getElementById('aiResult');
+        const resultContent = document.getElementById('resultContent');
+
+        function openAIModal() {
+            aiModal.classList.remove('hidden');
+        }
+
+        function closeAIModal() {
+            aiModal.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+            resultContent.innerHTML = '';
+        }
+
+        function openQRModal() {
+            qrModal.classList.remove('hidden');
+        }
+
+        function closeQRModal() {
+            qrModal.classList.add('hidden');
+        }
+
+        // Function to update QR Code when user types new URL
+        function updateQRCode() {
+            const urlInput = document.getElementById('qrUrlInput').value;
+            const modalQR = document.getElementById('modalQRImage');
+            const printQR = document.getElementById('printQRImage');
+            
+            // Validate basic input
+            const safeUrl = urlInput.trim() || 'https://weansmart-project.web.app';
+            const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=`;
+
+            // Update images
+            modalQR.src = `${apiUrl}250x250&data=${encodeURIComponent(safeUrl)}`;
+            printQR.src = `${apiUrl}150x150&data=${encodeURIComponent(safeUrl)}`;
+        }
+
+        async function analyzeData() {
+            // Collect Data
+            const hr = document.getElementById('hr').value || 'Not specified';
+            const sbp = document.getElementById('sbp').value || 'Not specified';
+            const rr = document.getElementById('rr').value || 'Not specified';
+            const spo2 = document.getElementById('spo2').value || 'Not specified';
+            const k = document.getElementById('k').value || 'Not specified';
+            const mg = document.getElementById('mg').value || 'Not specified';
+            const rhythm = document.getElementById('rhythm').value;
+            
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const symptoms = Array.from(checkboxes).map(cb => cb.value).join(', ') || 'None';
+
+            // Basic Validation (Optional but good UX)
+            if(hr === 'Not specified' && sbp === 'Not specified') {
+                alert('กรุณากรอกข้อมูลสัญญาณชีพเบื้องต้น (HR, BP) เพื่อการวิเคราะห์ที่แม่นยำ');
+                return;
+            }
+
+            // UI Loading State
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<div class="loader mr-2"></div> กำลังวิเคราะห์...';
+            resultDiv.classList.add('hidden');
+
+            // Construct Prompt
+            const prompt = `
+                คุณคือ AI ผู้เชี่ยวชาญด้านการพยาบาลผู้ป่วยโรคหัวใจ (Cardiac Nurse Specialist) 
+                ช่วยวิเคราะห์ข้อมูลผู้ป่วยรายนี้ตามหลักการ "STOP-SBT Protocol" อย่างเคร่งครัด
+
+                ข้อมูลผู้ป่วย:
+                - Heart Rate: ${hr} bpm
+                - Systolic BP: ${sbp} mmHg
+                - Resp Rate: ${rr} /min
+                - SpO2: ${spo2} %
+                - Electrolytes: K=${k}, Mg=${mg}
+                - Heart Rhythm: ${rhythm}
+                - Symptoms: ${symptoms}
+
+                กฎการประเมิน (Reference Protocol):
+                1. RED ZONE (STOP): New Arrhythmia (AF, VT, SVT), HR>130, SBP>180/<90, SpO2<90, Agitation/Sweating. Action: Stop SBT, Report MD.
+                2. YELLOW ZONE (CAUTION): Frequent PACs, HR increase 10-20%, RR 30-35, Anxiety, K/Mg abnormal. Action: Pause, Check electrolytes, Suction.
+                3. GREEN ZONE (GO): Sinus/Stable AF, Stable BP, RSBI<105, Comfortable. Action: Continue.
+
+                Output:
+                1. ระบุ Zone (🔴 STOP / 🟡 CAUTION / 🟢 GO) ให้ชัดเจนที่บรรทัดแรก
+                2. อธิบายเหตุผลสั้นๆ ว่าทำไมถึงเลือก Zone นี้ (อ้างอิงข้อมูลที่กรอกมา)
+                3. แนะนำ Action (การพยาบาล) ที่ควรทำต่อไปเป็นข้อๆ
+                
+                ตอบเป็นภาษาไทยด้วยน้ำเสียงมืออาชีพ กระชับ และเข้าใจง่าย
+            `;
+
+            try {
+                const apiKey = ""; // System provides API Key
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: prompt }]
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates[0].content) {
+                    const aiText = data.candidates[0].content.parts[0].text;
+                    // Render Markdown
+                    resultContent.innerHTML = marked.parse(aiText);
+                    resultDiv.classList.remove('hidden');
+                } else {
+                    resultContent.innerHTML = '<span class="text-red-500">เกิดข้อผิดพลาดในการเชื่อมต่อกับ AI กรุณาลองใหม่</span>';
+                    resultDiv.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                resultContent.innerHTML = '<span class="text-red-500">เกิดข้อผิดพลาด: ' + error.message + '</span>';
+                resultDiv.classList.remove('hidden');
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '✨ วิเคราะห์ผล (Analyze)';
+            }
+        }
+    </script>
+</body>
+</html>
